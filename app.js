@@ -1,5 +1,7 @@
 'use strict';
 
+const APP_VERSION = 3; // keep in sync with VERSION in sw.js
+
 /* ================= Storage ================= */
 const STORE_KEY = 'invoiceApp.v1';
 
@@ -401,8 +403,20 @@ function toast(msg) {
 window.addEventListener('resize', fitPreview);
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  navigator.serviceWorker.register('sw.js').catch((e) => console.warn('SW failed', e));
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  // When a new version takes over, reload once so the new files are used right away
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadController && !reloaded) { reloaded = true; location.reload(); }
+  });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+    .then((reg) => {
+      // Check for updates each time the app comes back to the foreground
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+    })
+    .catch((e) => console.warn('SW failed', e));
 }
+$('#app-version').textContent = `App version ${APP_VERSION}`;
 
 fillForm();
 renderHistory();
