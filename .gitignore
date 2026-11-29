@@ -1,0 +1,5 @@
+# Personal data — never publish
+private/
+.DS_Store
+.claude/
+.tools/

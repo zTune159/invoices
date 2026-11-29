@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Invoices">
+  <meta name="theme-color" content="#f4f3ef">
+  <title>Invoices</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <h1 id="screen-title">New invoice</h1>
+    </header>
+
+    <main>
+      <!-- NEW INVOICE -->
+      <section id="screen-new" class="screen active">
+        <div id="setup-hint" class="card hint" hidden>
+          <strong>First time here?</strong>
+          <p>Open <b>Settings</b> and either import your backup file or fill in your seller and buyer details.</p>
+        </div>
+
+        <form id="invoice-form" class="card" autocomplete="off">
+          <label class="field big">
+            <span>Amount (EUR, excl. VAT)</span>
+            <input id="f-amount" inputmode="decimal" placeholder="0.00" required>
+          </label>
+          <div class="grid2">
+            <label class="field"><span>Invoice number</span><input id="f-number" required></label>
+            <label class="field"><span>Invoice date</span><input id="f-date" type="date" required></label>
+            <label class="field"><span>Payment term</span><input id="f-due" type="date" required></label>
+            <label class="field"><span>Service period</span><input id="f-period" required></label>
+          </div>
+          <label class="field"><span>Description</span><textarea id="f-desc" rows="3" required></textarea></label>
+          <p class="words" id="f-words"></p>
+          <p class="warn" id="f-warn" hidden></p>
+          <button type="submit" class="primary">Create PDF</button>
+          <p class="small muted">In the print sheet tap the share icon, then <b>Save to Files</b>.</p>
+        </form>
+
+        <h2 class="section-label">Preview</h2>
+        <div class="preview-wrap"><div class="preview-scale" id="preview"></div></div>
+      </section>
+
+      <!-- HISTORY -->
+      <section id="screen-history" class="screen">
+        <ul id="history-list" class="list"></ul>
+        <p id="history-empty" class="muted center" hidden>No invoices yet.</p>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="screen-settings" class="screen">
+        <form id="settings-form" autocomplete="off">
+          <div class="card">
+            <h2>Seller (you)</h2>
+            <label class="field"><span>Name</span><input data-k="seller.name"></label>
+            <label class="field"><span>Individual activity no.</span><input data-k="seller.activity"></label>
+            <label class="field"><span>VAT code</span><input data-k="seller.vat"></label>
+            <label class="field"><span>Address</span><input data-k="seller.address"></label>
+            <label class="field"><span>Bank line</span><input data-k="seller.bank" placeholder="Bank — IBAN"></label>
+          </div>
+          <div class="card">
+            <h2>Buyer</h2>
+            <label class="field"><span>Company name</span><input data-k="buyer.name"></label>
+            <label class="field"><span>Company code</span><input data-k="buyer.code"></label>
+            <label class="field"><span>VAT code</span><input data-k="buyer.vat"></label>
+            <label class="field"><span>Address</span><input data-k="buyer.address"></label>
+          </div>
+          <div class="card">
+            <h2>Invoice defaults</h2>
+            <label class="field"><span>Service description</span><textarea data-k="item.description" rows="3"></textarea></label>
+            <div class="grid2">
+              <label class="field"><span>Unit</span><input data-k="item.unit"></label>
+              <label class="field"><span>Payment days</span><input data-k="paymentDays" type="number" min="0" inputmode="numeric"></label>
+              <label class="field"><span>Last number: year</span><input data-k="counter.year" type="number" inputmode="numeric"></label>
+              <label class="field"><span>Last number: no.</span><input data-k="counter.last" type="number" min="0" inputmode="numeric"></label>
+            </div>
+            <p class="small muted">Numbers restart at 1 each January ("2027 1").</p>
+          </div>
+          <button type="submit" class="primary">Save settings</button>
+        </form>
+
+        <div class="card">
+          <h2>Backup</h2>
+          <p class="small muted">Settings and history live only on this phone. Export a backup now and then; iOS may clear app data if it's unused for a long time.</p>
+          <div class="row">
+            <button type="button" id="btn-export">Export backup</button>
+            <label class="button">Import backup<input type="file" id="file-import" accept=".json,application/json" hidden></label>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="tabbar">
+      <button data-screen="new" class="active"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New</button>
+      <button data-screen="history"><svg viewBox="0 0 24 24"><path d="M7 4h10v16H7zM10 9h4M10 13h4"/></svg>History</button>
+      <button data-screen="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Settings</button>
+    </nav>
+  </div>
+
+  <div id="toast" role="status"></div>
+  <div id="print-area"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
