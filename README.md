@@ -48,6 +48,6 @@ Your name, IBAN and client details are **not** in the app code. They live only o
 ## Changing the app later
 
 Edit files here, then re-upload the changed files to GitHub. Also bump `VERSION` in `sw.js`
-(e.g. `invoices-v2`) so phones drop the old offline copy.
+(e.g. `invoices-v4`) and `APP_VERSION` in `app.js` to the same number. Phones pick up the update the next time the app is opened (Settings shows the version).
 
 To test on the Mac: `python3 -m http.server 8765` in this folder, then open http://localhost:8765.
