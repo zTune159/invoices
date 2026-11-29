@@ -141,7 +141,7 @@ function buildInvoice() {
     date: $('#f-date').value,
     due: $('#f-due').value,
     period: $('#f-period').value.trim(),
-    description: $('#f-desc').value.trim(),
+    description: (s.item.description || '').trim(),
     qty: 1,
     unit: s.item.unit || 'vnt',
     cents: cents ?? 0,
@@ -224,7 +224,7 @@ function fillForm() {
   $('#f-due').value = addDays(date, +state.settings.paymentDays || 0);
   $('#f-number').value = formatNumber(year, nextSeq(year));
   $('#f-period').value = previousMonthLabel(date);
-  $('#f-desc').value = state.settings.item.description;
+  $('#f-desc').textContent = state.settings.item.description || '— not set —';
   const last = latestInvoice();
   $('#f-amount').value = last ? (last.cents / 100).toFixed(2) : '';
   $('#setup-hint').hidden = !!(state.settings.seller.name && state.settings.buyer.name);
@@ -262,7 +262,7 @@ $('#f-date').addEventListener('change', () => {
   if (!cur || cur.year !== year) $('#f-number').value = formatNumber(year, nextSeq(year));
   renderPreview();
 });
-['#f-amount', '#f-number', '#f-due', '#f-period', '#f-desc'].forEach((id) => $(id).addEventListener('input', renderPreview));
+['#f-amount', '#f-number', '#f-due', '#f-period'].forEach((id) => $(id).addEventListener('input', renderPreview));
 
 $('#invoice-form').addEventListener('submit', (e) => {
   e.preventDefault();

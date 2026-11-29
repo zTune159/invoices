@@ -61,6 +61,7 @@ main { padding: 4px 16px calc(84px + var(--safe-b)); max-width: 640px; margin: 0
   -webkit-appearance: none; appearance: none; min-height: 44px;
 }
 .field textarea { resize: vertical; }
+.field .fixed { margin: 0; padding: 10px 12px; border-radius: 10px; border: 1px dashed var(--line); color: var(--muted); }
 .field input:focus, .field textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
 .field.big input { font-size: 30px; font-weight: 600; padding: 12px; font-variant-numeric: tabular-nums; }
 .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 12px; }
