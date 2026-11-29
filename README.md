@@ -36,6 +36,8 @@ Your name, IBAN and client details are **not** in the app code. They live only o
 3. **Settings → Pages** → Source: *Deploy from a branch* → Branch `main`, folder `/ (root)` → Save.
 4. After ~1 minute the app is at `https://<your-username>.github.io/invoices/`.
 
+**Live address: https://ztune159.github.io/invoices/**
+
 ### 2. Install on the iPhone
 
 1. Open that address in **Safari** → Share → **Add to Home Screen**.
