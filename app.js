@@ -1,6 +1,6 @@
 'use strict';
 
-const APP_VERSION = 3; // keep in sync with VERSION in sw.js
+const APP_VERSION = 4; // keep in sync with VERSION in sw.js
 
 /* ================= Storage ================= */
 const STORE_KEY = 'invoiceApp.v1';
@@ -280,20 +280,38 @@ $('#invoice-form').addEventListener('submit', (e) => {
     state.counter = { year: inv.year, last: inv.seq };
   }
   save();
+  savePdf(inv); // called right away so iOS still counts it as part of the tap
   renderHistory();
-  printInvoice(inv);
-  setTimeout(fillForm, 500);
+  fillForm();
+  toast(`Invoice ${inv.number} saved`);
 });
 
-/* ================= Print / PDF ================= */
-function printInvoice(inv) {
-  $('#print-area').innerHTML = invoiceHTML(inv);
-  const prevTitle = document.title;
-  // iOS uses the page title as the PDF file name
-  document.title = `Invoice ${inv.number.replace(' ', '-')}`;
-  const restore = () => { document.title = prevTitle; window.removeEventListener('afterprint', restore); };
-  window.addEventListener('afterprint', restore);
-  setTimeout(() => { window.print(); setTimeout(restore, 1500); }, 50);
+/* ================= PDF file ================= */
+function pdfFileFor(inv) {
+  const bytes = window.InvoicePdf.invoicePdf(inv, { money, amountInWords });
+  const name = `Invoice ${inv.number.replace(/\s+/g, '-')}.pdf`;
+  return new File([bytes], name, { type: 'application/pdf' });
+}
+
+/** Hands the PDF to the iPhone share sheet (Save to Files, Mail, ...). Falls back to a download. */
+async function savePdf(inv) {
+  let file;
+  try { file = pdfFileFor(inv); }
+  catch (err) { console.error(err); toast('Could not create the PDF'); return; }
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file] });
+      return;
+    }
+  } catch (err) {
+    if (err.name === 'AbortError') return; // user closed the share sheet
+    console.warn('Share failed, falling back to download', err);
+  }
+  const url = URL.createObjectURL(file);
+  const a = document.createElement('a');
+  a.href = url; a.download = file.name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
 /* ================= History ================= */
@@ -319,7 +337,7 @@ $('#history-list').addEventListener('click', (e) => {
   const btn = e.target.closest('button'); if (!btn) return;
   const id = btn.closest('li').dataset.id;
   const inv = state.invoices.find((i) => i.id === id); if (!inv) return;
-  if (btn.dataset.act === 'pdf') printInvoice(inv);
+  if (btn.dataset.act === 'pdf') savePdf(inv);
   if (btn.dataset.act === 'del' && confirm(`Delete invoice ${inv.number} from history? This can't be undone.`)) {
     state.invoices = state.invoices.filter((i) => i.id !== id);
     save(); renderHistory(); fillForm(); toast(`Deleted ${inv.number}`);

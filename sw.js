@@ -1,7 +1,7 @@
 // Offline cache. Bump VERSION whenever you change any app file
 // (and APP_VERSION in app.js to the same number).
-const VERSION = 'invoices-v3';
-const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest',
+const VERSION = 'invoices-v4';
+const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'pdf.js', 'manifest.webmanifest',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
